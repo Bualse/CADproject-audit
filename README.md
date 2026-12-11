@@ -23,7 +23,16 @@
 
 ### Вариант 1: Одной командой в терминале
 
-#### Google Antigravity (глобально)
+#### Универсально через `npx` (Claude Code, Cursor, Antigravity и др.)
+```bash
+npx skills add Bualse/CADproject-audit
+```
+После установки скилла доустановите Python-зависимости (нужны для чтения PDF и сборки отчёта в Word):
+```bash
+pip install python-docx pyyaml jsonschema pdfplumber pymupdf
+```
+
+#### Google Antigravity (глобально через `git` + изолированный `.venv`)
 ```bash
 git clone https://github.com/Bualse/CADproject-audit.git ~/.gemini/config/skills/project-audit && python3 -m venv ~/.gemini/config/skills/project-audit/.venv && ~/.gemini/config/skills/project-audit/.venv/bin/pip install -r ~/.gemini/config/skills/project-audit/requirements.txt
 ```
