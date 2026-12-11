@@ -1,0 +1,348 @@
+version: 1.2
+locale: ru-RU
+
+requisites:
+  required_fields:
+    - project_code
+    - object_name
+    - organization
+    - chief_engineer
+    - signers
+    - sheet_number
+    - date
+    - document_title
+  consistency_checks:
+    - all_sheets_project_code_equal
+    - all_sheets_object_name_equal
+    - all_sheets_organization_equal
+    - signers_stable_across_sheets
+    - issue_dates_chronological
+    - template_frame_consistent
+  flags:
+    different_project_code: critical
+    different_object_name: critical
+    different_organization: critical
+    different_signers_without_change_notice: warning
+    inconsistent_frame: warning
+
+conditional_checks:
+  - id: drainage
+    name: Дренаж (пристенный, пластовый, кольцевой)
+    expected:
+      - схема дренажа
+      - уклоны
+      - спецификация труб/дренажных плит/геотекстиля
+      - узлы выпусков
+      - привязка к фундаменту/отмостке
+    norm: СП 32.13330.2018
+  - id: stormwater
+    name: Ливневая канализация
+    expected:
+      - схема
+      - уклоны
+      - спецификация труб/дождеприёмников/лотков
+      - узлы подключения к сети
+      - согласование с кровлей и отмосткой
+    norm: СП 32.13330.2018
+  - id: stairs_internal
+    name: Лестницы внутренние
+    expected:
+      - планы
+      - разрезы
+      - узлы
+      - спецификация (марши, площадки, ограждения)
+      - опирание
+      - соответствие СП 1.13130
+    norm: СП 1.13130.2020
+  - id: stairs_external
+    name: Лестницы наружные (крыльцо, входные группы)
+    expected: [узлы, спецификация, привязка, уклоны, ограждения]
+    norm: СП 1.13130.2020
+  - id: openings_doors_windows
+    name: Проёмы / двери / окна
+    expected:
+      - "проём на плане ↔ спека заполнения ↔ спека изделий ↔ узлы примыкания ↔ фасады/развёртки"
+      - марки, размеры, количество
+    norm: ГОСТ 21.501-2018
+  - id: pipe_penetrations
+    name: Проходы труб через кровлю/перекрытия
+    expected:
+      - узлы прохода
+      - гильзы/стаканы/уплотнения/огнезащита
+      - согласование с ИОС
+    norm: СП 60.13330 / СП 28.13330
+  - id: engineering
+    name: Инженерные коммуникации (если присутствуют)
+    expected:
+      - координация с несущими конструкциями
+      - проёмы
+      - закладные
+      - узлы
+    norm: СП 60.13330 / СП 30.13330
+  - id: ventilation
+    name: Вентиляция и дымоудаление
+    expected: [каналы/шахты, узлы прохода через кровлю/перекрытия, спека решёток/клапанов]
+    norm: СП 60.13330
+  - id: chimneys
+    name: Дымоходы (печи, камины, очаги)
+    expected: [узлы прохода, разделки, спецификация]
+    norm: СП 7.13130 / СП 60.13330
+  - id: ramps
+    name: Пандусы
+    expected: [геометрия, уклоны, ограждения, узлы примыкания, спецификация]
+    norm: СП 59.13330
+  - id: roof_guardrails
+    name: Кровельные ограждения (парапеты, ограждения кровли)
+    expected: [узлы, спецификация, высоты, крепление к несущим конструкциям]
+    norm: СП 17.13330 / ГОСТ 25772
+  - id: lightning_protection
+    name: Молниезащита и заземление (если на кровле)
+    expected: [узлы крепления, согласование с кровлей и конструкциями]
+    norm: СО 153-34.21.122-2003
+  - id: dormers
+    name: Слуховые окна / выходы на кровлю
+    expected: [узлы, спецификация, согласование с кровлей]
+    norm: СП 17.13330
+  - id: ventilated_facade
+    name: Вентилируемый фасад
+    expected:
+      - подоблицовочная конструкция
+      - облицовка
+      - утеплитель + ветрогидрозащитная мембрана
+      - расчёт кронштейнов и анкеров
+      - узлы крепления к основанию (с типом основания)
+      - узлы примыкания (окна, углы, парапеты, цоколь, деформационные швы)
+      - противопожарные отсечки
+      - воздушный зазор
+    norm: СП 20.13330 / СП 16.13330 / ГОСТ 58154 / СП 2.13130
+  - id: sandwich_panels
+    name: Сэндвич-панели
+    expected:
+      - спецификация панелей
+      - крепёж с EPDM
+      - узлы крепления к прогонам
+      - узлы примыкания
+      - уплотнители
+      - раскладка
+      - класс по СП 2.13130
+    norm: СП 17.13330 / ГОСТ 32603 / СП 2.13130
+
+conditional_statuses: [checked, not_found, error]
+
+element_requirements:
+  rebar_cage:
+    name: Арматурный каркас / сетка
+    must_have: [спецификация арматуры, ведомость расхода стали, схема армирования, фиксаторы защитного слоя, закладные (если есть), узлы соединения]
+    must_not_have: [спецификация гвоздей, спецификация общестроительных материалов]
+    norm: СП 63.13330.2018 / ГОСТ 21.501-2018
+  steel_beam:
+    name: Металлическая балка / колонна
+    must_have: [КМД, спецификация металлопроката, узлы опирания и крепления, спецификация болтов/гаек/шайб с классом прочности, антикоррозия, огнезащита (при необходимости)]
+    norm: СП 16.13330.2017 / ГОСТ 21.502-2016
+  precast_concrete:
+    name: Сборная ж/б конструкция
+    must_have: [спецификация изделий с марками по каталогу/серии, монтажные узлы, закладные изделия, крепёж для монтажа, ведомость расхода]
+    norm: СП 63.13330.2018 / ГОСТ 21.501-2018
+  monolithic:
+    name: Монолитная плита / фундамент
+    must_have: [схема армирования, спецификация арматуры и закладных, ведомость бетона, узлы сопряжения, требования к защитному слою, опалубка (если указана)]
+    norm: СП 63.13330.2018 / СП 70.13330.2012
+  timber:
+    name: Деревянные конструкции (каркас, CLT, клееный брус)
+    must_have: [спецификация пиломатериалов с породой/сортом/влажностью, спецификация крепежа (гвозди/саморезы/уголки/пластины со стандартом), узлы соединений, антисептирование/антипирены, схемы раскладки, ведомость расхода]
+    norm: СП 64.13330.2017
+  timber_trusses:
+    name: Деревянные фермы (стропильные / подстропильные)
+    must_have:
+      - спецификация пиломатериалов (порода/сорт/влажность по ГОСТ 8486, ГОСТ 24454)
+      - расчётная схема и расчёт (нагрузки по СП 20.13330.2016)
+      - спецификация крепежа (гвозди по ГОСТ 4028, саморезы, уголки/пластины, металлические зубчатые пластины по ГОСТ 33085)
+      - узлы соединений (опорные, коньковые, промежуточные, стыки поясов, укрупнительные)
+      - антисептирование и антипирены (СП 28.13330, ГОСТ 20022.6, ГОСТ 16363)
+      - горизонтальные и вертикальные связи
+      - схема раскладки и монтажная схема
+      - ведомость расхода пиломатериалов и металла
+    must_not_have: [спецификация арматуры (ж/б), спецификация бетона]
+    norm: СП 64.13330.2017 / СП 20.13330.2016 / ГОСТ 21.501-2018
+  masonry_block:
+    name: Газоблок / керамический блок / кирпич
+    must_have: [ведомость материалов, узлы кладки, армирование кладки, перемычки (спецификация + узлы), анкеровка, указания по раствору/клею, узлы примыкания к перекрытиям]
+    norm: СП 15.13330.2022
+  sandwich_panels:
+    name: Сэндвич-панели (стеновые / кровельные)
+    must_have:
+      - спецификация панелей (толщина, тип утеплителя, тип облицовки, замок, длина, марка)
+      - спецификация крепежа (кровельные/стеновые саморезы с EPDM-шайбами по ГОСТ 1144/ГОСТ 1145)
+      - узлы крепления к прогонам каркаса (шаг, количество крепежа на панель)
+      - узлы примыкания (углы, парапеты, окна/двери, цоколь, конёк, ендова)
+      - спецификация уплотнителей (уплотнительные ленты, герметики, нащельники)
+      - раскладка панелей на фасаде / кровле
+      - противопожарные характеристики (класс по СП 2.13130, ГОСТ 32603)
+      - ведомость расхода панелей и крепежа
+    must_not_have: [спецификация кирпича/блоков (кладка)]
+    norm: СП 17.13330.2017 / ГОСТ 32603-2012 / СП 2.13130.2020
+  ventilated_facade:
+    name: Вентилируемый фасад (НВФ)
+    must_have:
+      - спецификация подоблицовочной конструкции (кронштейны, направляющие, профили)
+      - спецификация облицовки (плиты, кассеты, панели — марка и стандарт)
+      - спецификация утеплителя и ветрогидрозащитной мембраны
+      - расчёт кронштейнов и анкеров (СП 20.13330, СП 16.13330)
+      - спецификация крепежа (анкеры по ГОСТ 58154, саморезы)
+      - узлы крепления к основанию (стена/перекрытие, с указанием типа основания)
+      - узлы примыкания (окна, углы, парапеты, цоколь, деформационные швы)
+      - противопожарные отсечки из негорючего материала (СП 2.13130, п. 5.2.3)
+      - параметры воздушного зазора и его крепление
+      - согласование с материалом стены из АР (газоблок/кирпич/ж/б/дерево)
+    norm: СП 20.13330.2016 / СП 16.13330.2017 / ГОСТ 58154-2018 / СП 2.13130.2020
+  fasteners:
+    name: Крепёжный узел (болтовой, сварной)
+    must_have: [спецификация крепежа с классами прочности, указания по затяжке/сварке, узлы, при необходимости — контроль качества (журнал, клейма)]
+    norm: СП 16.13330.2017 / ГОСТ 1759.0-87
+
+mention_without_spec:
+  enabled: true
+  level: critical
+  message: "Упоминание «{item}» на листе {sheet} не подтверждено в сводной ведомости или спецификации."
+  examples: [геотекстиль, мембрана, профиль, крепёж, добавка, фиксатор, антисептик, антипирен]
+
+norm_references:
+  required_format: "[Обозначение] [Полное название], [пункт/раздел/таблица] — [суть] → [что сделать]"
+  check:
+    - status_active
+    - edition_current
+    - scope_correct
+    - consistency
+  sources_priority:
+    - rostandart_registry
+    - internet_search
+    - llm_knowledge_secondary
+  must_not: "Не выдавать замечание без ссылки на норму"
+
+quantity_checks:
+  - drawing_position ↔ spec_position
+  - drawing_quantity ↔ spec_quantity
+  - spec_mass ↔ calculation_mass
+  - concrete_class_drawing ↔ spec ↔ notes
+  - steel_grade_drawing ↔ spec ↔ notes
+
+versioning:
+  - superseded_sheets_marked
+  - new_sheets_link_actual
+  - changes_reflected_in_specs
+
+completeness_rules:
+  - id: storeys_to_slabs
+    if: "storeys >= 2"
+    then: "slab on each level OR second_light_justification"
+    level: critical
+  - id: roof_to_attic
+    if: "roof exists"
+    then: "attic_or_covering_slab OR warm_roof_justification"
+    level: warning
+  - id: foundation_to_walls
+    if: "load_bearing_wall OR column"
+    then: "foundation (strip/pile/slab) OR justified_solution"
+    level: critical
+  - id: stair_to_opening
+    if: "internal_stair exists"
+    then: "opening_in_slab AND guardrails AND landing"
+    level: critical
+  - id: entrance_to_porch
+    if: "entrance exists"
+    then: "porch AND blind_area_around_building"
+    level: warning
+  - id: balcony_terrace
+    if: "balcony OR terrace exists"
+    then: "support_joints AND waterproofing AND guardrails AND drainage"
+    level: critical
+  - id: engineering_inlets
+    if: "engineering_systems exist"
+    then: "inlets AND penetrations/sleeves AND joints"
+    level: warning
+  - id: vent_chimney
+    if: "heating_devices exist"
+    then: "vent_channels AND chimney_penetrations_through_roof"
+    level: critical
+  - id: ventilated_facade_fire_cutoffs
+    if: "ventilated_facade exists"
+    then: "fire_cutoffs_each_floor AND non-combustible_material_specified"
+    level: critical
+    norm: СП 2.13130.2020 п. 5.2.3
+  - id: sandwich_panels_vapor_barrier
+    if: "sandwich_panels exists"
+    then: "vapor_barrier AND condensate_drainage AND sealant_spec"
+    level: warning
+    norm: СП 17.13330.2017
+  - id: wooden_trusses_fire_protection
+    if: "wooden_trusses exist"
+    then: "fire_retardant_treatment_spec AND fire_resistance_statement"
+    level: critical
+    norm: СП 2.13130.2020 / ГОСТ 16363
+
+completeness_statuses: [ok, missing, not_applicable]
+
+ar_kr_checks:
+  - axes_match
+  - elevations_match
+  - dimensions_match
+  - every_load_bearing_element_from_ar_has_solution_in_kr
+  - every_opening_from_ar_has_lintel_or_reinforcement_in_kr
+  - balconies_terraces_porch_from_ar_has_kr_solution
+  - stairs_from_ar_has_kr_solution
+  - foundations_from_kr_match_ar_geometry_and_loads
+  - wall_material_ar_matches_kr
+  - roof_ar_matches_kr_load_bearing_scheme
+  - ventilated_facade_matches_wall_material_ar
+  - sandwich_panels_match_kr_frame
+statuses: [done, partial, missing, mismatch]
+norm: ГОСТ 21.501-2018 п. 6.1.1
+
+cross_reference_checks:
+  - addressee_exists
+  - content_matches
+  - reverse_reference (informational)
+  - no_duplicate_numbers
+  - actual_not_superseded
+statuses: [ok, broken, mismatch, stale]
+
+dimension_checks:
+  - overall_dimensions_on_plans_and_sections
+  - anchoring_to_axes
+  - elevation_marks_on_sections_and_facades
+  - every_element_with_leader_and_vice_versa
+  - markings_where_required
+  - no_floating_leaders
+  - no_unmarked_elements
+  - ocr_legibility
+  - diameters_sections_indicated
+strict: true
+
+layout_and_sheet_integrity:
+  enabled: true
+  checks:
+    - id: frame_overflow
+      name: Выход элементов за ГОСТовскую рамку или накладка на рамку
+      description: Ни спецификации, ни таблицы, ни текст, ни графика чертежа не должны выходить за пределы рамки листа или накладываться на рамку и основную надпись.
+      level: critical
+      norm: ГОСТ Р 21.101-2020 (п. 5.2, Приложение Ж)
+    - id: text_overlap
+      name: Наслоение надписей и правок
+      description: Отсутствие наслоения текста на другой текст, штамп или элементы рабочего чертежа (в том числе из-за сдвига ручных правок).
+      level: critical
+      norm: ГОСТ Р 21.101-2020 (п. 4.1.1, п. 5.1) / ГОСТ 2.304-81
+    - id: empty_sheet
+      name: Пустая страница или пустой лист без содержимого
+      description: Страница полностью пустая либо содержит только рамку/штамп/название листа без чертежа или текстового содержимого (слетела публикация или лист забыт).
+      level: critical
+      norm: ГОСТ Р 21.101-2020 (п. 4.1.1, п. 5.2)
+
+additional:
+  - unit_consistency (мм/м, кг/т, шт)
+  - abbreviations_defined
+  - no_empty_cells_in_specs
+  - element_marks_consistent
+  - no_cancelled_series
+  - no_foreign_materials
+  - signatures_and_dates_present
+  - filename_matches_sheet_code

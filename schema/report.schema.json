@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "project-audit report",
+  "type": "object",
+  "required": ["meta", "summary", "findings"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["object_name", "project_code", "sections", "date", "version"],
+      "properties": {
+        "object_name": { "type": "string" },
+        "project_code": { "type": "string" },
+        "sections": { "type": "array", "items": { "type": "string" } },
+        "date": { "type": "string" },
+        "version": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["sheets_checked", "critical", "warning", "info"],
+      "properties": {
+        "sheets_checked": { "type": "integer" },
+        "critical": { "type": "integer" },
+        "warning": { "type": "integer" },
+        "info": { "type": "integer" },
+        "key_risks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "sheet", "element", "error_type", "status", "message", "recommendation"],
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "enum": ["critical", "warning", "info"] },
+          "sheet": { "type": "string" },
+          "section": { "type": "string" },
+          "element": { "type": "string" },
+          "error_type": {
+            "enum": [
+              "requisites_mismatch",
+              "mention_without_spec",
+              "semantic_mismatch",
+              "norm_obsolete",
+              "norm_mismatch",
+              "quantity_mismatch",
+              "versioning",
+              "completeness_missing",
+              "ar_kr_gap",
+              "crossref_broken",
+              "crossref_mismatch",
+              "dimension_missing",
+              "leader_missing",
+              "marking_missing",
+              "frame_overflow",
+              "text_overlap",
+              "empty_sheet",
+              "conditional_check",
+              "other"
+            ]
+          },
+          "status": {
+            "enum": ["error", "not_found", "not_applicable", "ok", "mismatch", "stale", "broken", "partial", "missing", "done"]
+          },
+          "message": { "type": "string" },
+          "norm_reference": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "title": { "type": "string" },
+              "clause": { "type": "string" }
+            }
+          },
+          "recommendation": { "type": "string" },
+          "cross_link": {
+            "type": "object",
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "target_status": { "enum": ["broken", "mismatch", "stale", "ok"] }
+            }
+          }
+        }
+      }
+    },
+    "not_found": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "system": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "ar_kr_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "element": { "type": "string" },
+          "status": { "enum": ["done", "partial", "missing", "mismatch"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "crossrefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "status": { "enum": ["ok", "broken", "mismatch", "stale"] },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
